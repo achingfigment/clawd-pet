@@ -200,6 +200,19 @@ class TestTUIAndMiniGames(unittest.TestCase):
                         for idx, line in enumerate(app.render_lines()):
                             self.assertEqual(len(strip_ansi(line)), BOX_WIDTH, f"{mode}/{scene} L{idx}: {strip_ansi(line)!r}")
 
+    def test_sleep_intro_plays_only_once(self) -> None:
+        beh = BehaviorEngine()
+        pet = PetState(asleep=True)
+        beh.update(pet, now=0.0)
+        px, _, clip = beh.current_hd_frame(now=0.0)
+        self.assertEqual(clip.anim_id, "sleeping")
+        fps = ANIM_CATALOG["sleeping"].fps
+        expected = list(range(len(px.frames))) + list(range(10, len(px.frames))) * 2
+        for tick, frame in enumerate(expected):
+            now = (tick + 0.5) / fps
+            beh.update(pet, now=now)
+            self.assertEqual(beh.current_hd_frame(now=now)[1], frame, tick)
+
     def test_three_minigames_complete_cleanly(self) -> None:
         pet = PetState()
         beh = BehaviorEngine(rng=random.Random(42))

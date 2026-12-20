@@ -357,7 +357,10 @@ class BehaviorEngine:
         if not px:
             return None, 0, clip
         fps = max(1.0, meta.fps * clip.fps_scale)
-        idx = int((t - self.started_at) * fps) % len(px.frames)
+        idx = int((t - self.started_at) * fps)
+        if idx >= len(px.frames):
+            loop_length = len(px.frames) - meta.loop_start
+            idx = meta.loop_start + (idx - len(px.frames)) % loop_length
         return px, idx, clip
 
     def current_compact_pose(self, now: Optional[float] = None) -> Tuple[Pose, ClipSpec]:
